@@ -30,6 +30,7 @@ function M.setup(opts)
     read_field(config_options.tmp_dir, "tmp_dir", "config file return")
     read_field(config_options.pandoc_path, "pandoc_path", "config file return")
     read_field(config_options.md2html_cmd, "md2html_cmd", "config file return")
+    read_field(config_options.remote_tmp_dir, "remote_tmp_dir", "config file return")
 
     local vaild_args = { "view", "new" }
     vim.api.nvim_create_user_command("WordPress", function(opts)

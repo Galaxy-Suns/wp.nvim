@@ -31,4 +31,46 @@ function M.split(config_options)
     return cmd
 end
 
+-- 将 edit.md 转 content.html 返回额外post flags
+function M.md2html(config_options)
+    local mc = config_options.md2html_cmd
+    local cmd = utils.trim_last_char(string.format([=[
+        awk '%s' edit.md > content.md && 
+        %s content.md > content.html &&
+        awk '%s' edit.md
+    ]=], awk.get_post_content(), mc, awk.get_post_flags()))
+    return cmd
+end
+
+-- 发送到 content.html 到服务器
+function M.send(config_options)
+    local host = config_options.host
+    local rtd = config_options.remote_tmp_dir
+    local cmd = string.format("scp content.html %s:%s", host, rtd)
+    return cmd
+end
+
+-- 提交 post 
+function M.post(post_flags, config_options)
+    --[[local push_cmd = "ssh " .. config_options.host .. 
+                     " \"" .. config_options.wp_cli_location ..
+                     " --path=" .. config_options.wp_location ..
+                     " post create --post_status=publish" .. tmp_flags ..
+                     " --post_content='" .. fix_content .. "'\""]]
+    local host = config_options.host
+    local rtd = config_options.remote_tmp_dir
+    local wcl = config_options.wp_cli_location
+    local wl = config_options.wp_location
+
+    local remote_cmd = utils.trim_last_char(string.format([=[
+        %s post create %s/content.html \
+        --path=%s                      \
+        --post_status=publish          \
+        %s
+    ]=], wcl, rtd, wl, post_flags))
+
+    local ssh_cmd = string.format("ssh %s '%s'", host, remote_cmd)
+    return ssh_cmd
+end
+
 return M;
